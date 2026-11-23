@@ -2,7 +2,7 @@ name: Supabase Keep-Alive
 
 on:
   schedule:
-    - cron: '0 12 * * 1' # Roda toda segunda-feira às 12:00 UTC
+    - cron: '0 9 * * *'
   workflow_dispatch:
 
 jobs:
@@ -11,6 +11,6 @@ jobs:
     steps:
       - name: Ping Supabase REST API
         run: |
-          curl -X GET "https://lvmaxonadzgacxksihfu.supabase.co/rest/v1/appointments?select=id&limit=1" \
-          -H "apikey: sb_publishable_NK6GQuGF5NP1HqAm1ZN4pQ_ktawljLR" \
-          -H "Authorization: Bearer sb_publishable_NK6GQuGF5NP1HqAm1ZN4pQ_ktawljLR"
+          curl -f -s -S -X GET "https://lvmaxonadzgacxksihfu.supabase.co/rest/v1/appointments?select=id&limit=1" \
+          -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx2bWF4b25hZHpnYWN4a3NpaGZ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1NTgxNjksImV4cCI6MjExMDEzNDE2OX0._ICUiNjcF1JYOJG4HxxzSOFcMPAnRET4P-eSX4meRUI" \
+          -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx2bWF4b25hZHpnYWN4a3NpaGZ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1NTgxNjksImV4cCI6MjExMDEzNDE2OX0._ICUiNjcF1JYOJG4HxxzSOFcMPAnRET4P-eSX4meRUI"
