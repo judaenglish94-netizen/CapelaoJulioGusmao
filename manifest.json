@@ -1,0 +1,23 @@
+{
+  "name": "Capelão Júlio Gusmão",
+  "short_name": "Capelão Júlio",
+  "description": "Capelania Ecumênica • Acolhimento humano, aconselhamento e celebrações",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1B2A4A",
+  "theme_color": "#1B2A4A",
+  "icons": [
+    {
+      "src": "./iconcapelao.webp",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "./iconcapelao.webp",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ]
+}
