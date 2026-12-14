@@ -1,0 +1,19 @@
+{
+  "name": "Capelão Júlio Gusmão | Capelania Ecumênica",
+  "short_name": "Capelão Júlio",
+  "description": "Atendimento espiritual ecumênico, aconselhamento e celebrações com respeito à sua história.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1B2A4A",
+  "theme_color": "#1B2A4A",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./iconcapelao.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ]
+}
