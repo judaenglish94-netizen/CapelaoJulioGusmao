@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Capelão Júlio Gusmão | Capelania Ecumênica</title>
     
-    <!-- PWA Meta Tags -->
+    <!-- PWA & Ícones -->
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/webp" href="./iconcapelao.webp">
+    <link rel="apple-touch-icon" href="./iconcapelao.webp">
     <meta name="theme-color" content="#1B2A4A">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -138,8 +141,8 @@
     <header class="sticky top-0 z-40 bg-white border-b border-navy/10 shadow-sm">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
             <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left">
-                <div class="w-9 h-9 rounded-full border border-gold bg-navy flex items-center justify-center text-gold shrink-0">
-                    <i data-lucide="feather" class="w-4 h-4 stroke-[1.6]"></i>
+                <div class="w-9 h-9 rounded-full border border-gold bg-navy flex items-center justify-center overflow-hidden shrink-0">
+                    <img src="./iconcapelao.webp" alt="Logo Capelão Júlio Gusmão" class="w-full h-full object-contain">
                 </div>
                 <div>
                     <span class="font-serif text-xl sm:text-2xl font-bold tracking-wide text-navy block leading-none">
@@ -204,10 +207,12 @@
                         </button>
 
                         <div class="grid grid-cols-2 gap-2.5 pt-0.5">
-                            <button type="button" onclick="openPwaModal('android')"
+                            <button type="button" id="btnInstallAndroid" onclick="handleAndroidInstall()"
                                 class="py-3 px-3 bg-navy text-white text-xs font-semibold rounded-xl hover:bg-navy-light active:scale-[0.99] transition-all shadow-md flex items-center justify-center gap-1.5">
-                                <i data-lucide="smartphone" class="w-4 h-4 text-gold shrink-0"></i>
-                                <span>Aplicativo para Android</span>
+                                <svg class="w-4 h-4 text-gold shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M6 18c0 .55.45 1 1 1h1v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h2v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h1c.55 0 1-.45 1-1V8H6v10zM3.5 8C2.67 8 2 8.67 2 9.5v7c0 .83.67 1.5 1.5 1.5S5 17.33 5 16.5v-7C5 8.67 4.33 8 3.5 8zm17 0c-.83 0-1.5.67-1.5 1.5v7c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-7c0-.83-.67-1.5-1.5-1.5zm-4.97-5.84l1.3-1.3c.2-.2.2-.51 0-.71-.2-.2-.51-.2-.71 0l-1.48 1.48A5.84 5.84 0 0 0 12 1c-.96 0-1.86.23-2.66.63L7.85.15c-.2-.2-.51-.2-.71 0-.2.2-.2.51 0 .71l1.31 1.31A5.983 5.983 0 0 0 6 7h12c0-2.21-1.2-4.15-2.97-4.84zM10 5H9V4h1v1zm5 0h-1V4h1v1z"/>
+                                </svg>
+                                <span id="androidBtnLabel">Aplicativo para Android</span>
                             </button>
                             <button type="button" onclick="openPwaModal('ios')"
                                 class="py-3 px-3 bg-navy text-white text-xs font-semibold rounded-xl hover:bg-navy-light active:scale-[0.99] transition-all shadow-md flex items-center justify-center gap-1.5">
@@ -272,7 +277,7 @@
                                 <div class="p-5 pt-4 border-t border-navy/10 space-y-5 bg-white">
                                     <div>
                                         <label class="block text-[11px] uppercase tracking-wider font-semibold text-navy mb-2">
-                                            1. Selecione o atendimento:
+1. Selecione o atendimento:
                                         </label>
                                         <div class="flex flex-wrap gap-1.5" id="regularSubservices">
                                             <button type="button" onclick="selectSubservice(this, 'Aconselhamento individual e de casais')" class="subservice-pill selected px-3 py-2 text-xs font-semibold text-white rounded-full border border-navy bg-navy hover:bg-navy-light transition-all">Aconselhamento individual e de casais</button>
@@ -284,7 +289,7 @@
 
                                     <div>
                                         <label class="block text-[11px] uppercase tracking-wider font-semibold text-navy mb-2">
-                                            2. Escolha o dia e horário:
+2. Escolha o dia e horário:
                                         </label>
                                         <div class="space-y-2" id="weekdayAccordions"></div>
                                     </div>
@@ -656,6 +661,61 @@
         const WHATSAPP_NUMBER = '5579998362346';
 
         lucide.createIcons();
+
+        // INSTALAÇÃO PWA NO ANDROID (beforeinstallprompt)
+        let deferredPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const label = document.getElementById('androidBtnLabel');
+            if (label) label.innerText = 'Instalar App Android';
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredPrompt = null;
+            const label = document.getElementById('androidBtnLabel');
+            if (label) label.innerText = 'App Instalado';
+        });
+
+        async function handleAndroidInstall() {
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            if (isStandalone) {
+                alert('O aplicativo já está instalado e aberto neste dispositivo.');
+                return;
+            }
+
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    const label = document.getElementById('androidBtnLabel');
+                    if (label) label.innerText = 'App Instalado';
+                }
+                deferredPrompt = null;
+                return;
+            }
+
+            const modal = document.getElementById('pwaModal');
+            const title = document.getElementById('pwaTitle');
+            const steps = document.getElementById('pwaSteps');
+            title.innerText = 'Instalar no Android';
+            steps.innerHTML = `
+                <p><strong>1.</strong> Abra este site no <strong>Google Chrome</strong>.</p>
+                <p><strong>2.</strong> Toque nos <strong>três pontinhos (⋮)</strong> no canto superior direito.</p>
+                <p><strong>3.</strong> Selecione <strong>"Instalar aplicativo"</strong> ou <strong>"Adicionar à tela inicial"</strong>.</p>
+            `;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
+                    console.warn('Service Worker não registrado:', err);
+                });
+            });
+        }
 
         function navigateTo(pageId) {
             document.querySelectorAll('.app-page').forEach(page => {
