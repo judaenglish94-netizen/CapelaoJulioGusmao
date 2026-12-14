@@ -9,8 +9,27 @@ jobs:
   ping-supabase:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Supabase REST API
+      - name: Ping e atividade real no Supabase
+        env:
+          SUPABASE_URL: https://lvmaxonadzgacxksihfu.supabase.co
+          SUPABASE_KEY: sb_publishable_NK6GQuGF5NP1HqAm1ZN4pQ_ktawljLR
         run: |
-          curl -f -s -S -X GET "https://lvmaxonadzgacxksihfu.supabase.co/rest/v1/appointments?select=id&limit=1" \
-          -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx2bWF4b25hZHpnYWN4a3NpaGZ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1NTgxNjksImV4cCI6MjExMDEzNDE2OX0._ICUiNjcF1JYOJG4HxxzSOFcMPAnRET4P-eSX4meRUI" \
-          -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx2bWF4b25hZHpnYWN4a3NpaGZ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1NTgxNjksImV4cCI6MjExMDEzNDE2OX0._ICUiNjcF1JYOJG4HxxzSOFcMPAnRET4P-eSX4meRUI"
+          # 1. Consulta leve de leitura
+          curl -fsS -X GET "${SUPABASE_URL}/rest/v1/appointments?select=id&limit=1" \
+            -H "apikey: ${SUPABASE_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_KEY}" \
+            -H "Cache-Control: no-cache" > /dev/null
+
+          # 2. Escrita leve para registrar atividade real no Postgres
+          curl -fsS -X POST "${SUPABASE_URL}/rest/v1/appointments" \
+            -H "apikey: ${SUPABASE_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_KEY}" \
+            -H "Content-Type: application/json" \
+            -d '{"name":"KEEP_ALIVE_SYSTEM","date":"SYSTEM","time":"PING"}' > /dev/null
+
+          # 3. Limpeza imediata do registro técnico
+          curl -fsS -X DELETE "${SUPABASE_URL}/rest/v1/appointments?name=eq.KEEP_ALIVE_SYSTEM" \
+            -H "apikey: ${SUPABASE_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_KEY}" > /dev/null
+
+          echo "Supabase keep-alive (leitura + escrita + limpeza) concluído!"
