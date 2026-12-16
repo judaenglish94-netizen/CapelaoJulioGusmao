@@ -1,35 +1,32 @@
-name: Supabase Keep-Alive
+name: Supabase Keepalive
 
 on:
   schedule:
-    - cron: '0 9 * * *'
+    - cron: "0 12 */3 * *"
   workflow_dispatch:
 
 jobs:
-  ping-supabase:
+  keepalive:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping e atividade real no Supabase
+      - name: Ping Supabase REST API
         env:
-          SUPABASE_URL: https://lvmaxonadzgacxksihfu.supabase.co
-          SUPABASE_KEY: sb_publishable_NK6GQuGF5NP1HqAm1ZN4pQ_ktawljLR
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          # 1. Consulta leve de leitura
-          curl -fsS -X GET "${SUPABASE_URL}/rest/v1/appointments?select=id&limit=1" \
-            -H "apikey: ${SUPABASE_KEY}" \
-            -H "Authorization: Bearer ${SUPABASE_KEY}" \
-            -H "Cache-Control: no-cache" > /dev/null
+          set -euo pipefail
+          if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_PUBLISHABLE_KEY:-}" ]; then
+            echo "Secrets SUPABASE_URL ou SUPABASE_PUBLISHABLE_KEY não configurados."
+            exit 1
+          fi
 
-          # 2. Escrita leve para registrar atividade real no Postgres
-          curl -fsS -X POST "${SUPABASE_URL}/rest/v1/appointments" \
-            -H "apikey: ${SUPABASE_KEY}" \
-            -H "Authorization: Bearer ${SUPABASE_KEY}" \
-            -H "Content-Type: application/json" \
-            -d '{"name":"KEEP_ALIVE_SYSTEM","date":"SYSTEM","time":"PING"}' > /dev/null
+          status=$(curl -s -o /dev/null -w "%{http_code}" \
+            "${SUPABASE_URL}/rest/v1/appointments?select=id&limit=1" \
+            -H "apikey: ${SUPABASE_PUBLISHABLE_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_PUBLISHABLE_KEY}")
 
-          # 3. Limpeza imediata do registro técnico
-          curl -fsS -X DELETE "${SUPABASE_URL}/rest/v1/appointments?name=eq.KEEP_ALIVE_SYSTEM" \
-            -H "apikey: ${SUPABASE_KEY}" \
-            -H "Authorization: Bearer ${SUPABASE_KEY}" > /dev/null
-
-          echo "Supabase keep-alive (leitura + escrita + limpeza) concluído!"
+          echo "HTTP status: ${status}"
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "Falha no keepalive do Supabase (status ${status})."
+            exit 1
+          fi
