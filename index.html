@@ -829,22 +829,25 @@
 
         renderWeekdayAccordions();
 
-        async function loadBookedSlots() {
+async function loadBookedSlots() {
             try {
-                const res = await fetch(`${SUPABASE_URL}/rest/v1/appointments?select=*`, {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_booked_slots`, {
+                    method: 'POST',
                     headers: {
+                        'Content-Type': 'application/json',
                         'apikey': SUPABASE_PUBLISHABLE_KEY,
                         'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
-                    }
+                    },
+                    body: JSON.stringify({})
                 });
                 const data = await res.json();
-                
+
                 document.querySelectorAll('.slot-btn').forEach(btn => {
                     btn.disabled = false;
                     btn.classList.remove('opacity-50', 'cursor-not-allowed');
                 });
 
-                if (res.ok && data) {
+                if (res.ok && Array.isArray(data)) {
                     data.forEach(item => {
                         document.querySelectorAll('.slot-btn').forEach(btn => {
                             const btnDay = btn.getAttribute('data-day');
@@ -863,6 +866,82 @@
                 }
             } catch (err) {
                 console.error('Erro ao verificar horários ocupados:', err);
+            }
+        }
+
+        async function verifyAdmin() {
+            const nick = document.getElementById('adminNick').value.trim();
+            const pass = document.getElementById('adminPass').value;
+            const btn = document.getElementById('btnAdminLogin');
+
+            if (!nick || !pass) {
+                alert('Preencha o utilizador e a palavra-passe.');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = "A verificar...";
+
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_get_appointments`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': SUPABASE_PUBLISHABLE_KEY,
+                        'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+                    },
+                    body: JSON.stringify({
+                        p_nick: nick,
+                        p_pass: pass
+                    })
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    throw new Error(data.message || 'Utilizador ou palavra-passe incorretos.');
+                }
+
+                document.getElementById('adminLoginStep').classList.add('hidden');
+                document.getElementById('adminDashboardStep').classList.remove('hidden');
+                renderAdminList(data || []);
+            } catch (err) {
+                alert(err.message || 'Erro ao aceder ao painel.');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Entrar";
+            }
+        }
+
+        async function cancelBooking(id) {
+            if (!confirm("Deseja realmente excluir este agendamento? O horário ficará disponível novamente.")) return;
+
+            const nick = document.getElementById('adminNick').value.trim();
+            const pass = document.getElementById('adminPass').value;
+
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_delete_appointment`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': SUPABASE_PUBLISHABLE_KEY,
+                        'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+                    },
+                    body: JSON.stringify({
+                        p_nick: nick,
+                        p_pass: pass,
+                        p_id: id
+                    })
+                });
+
+                if (!res.ok) {
+                    const errData = await res.json();
+                    throw new Error(errData.message || 'Falha ao excluir.');
+                }
+
+                verifyAdmin();
+                loadBookedSlots();
+            } catch (err) {
+                alert(err.message);
             }
         }
 
